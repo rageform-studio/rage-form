@@ -1956,12 +1956,14 @@ requestAnimationFrame(loop);
 (function(){if(!matchMedia('(display-mode: fullscreen),(display-mode: standalone)').matches)return;
 var R=document.documentElement,m={};
 function up(){var b=document.body,o=innerWidth>innerHeight?'l':'p',v=m[o]||(m[o]={w:0,h:0}),a=document.activeElement,typing=a&&/^(TEXTAREA|INPUT)$/.test(a.tagName);
-if(!typing){v.w=Math.max(v.w,innerWidth);v.h=Math.max(v.h,innerHeight)}
+if(!typing){v.w=Math.max(v.w,innerWidth);v.h=innerHeight;v.mh=Math.max(v.mh||0,innerHeight)}
 var sc=document.getElementById('scr'),on=!typing&&v.w&&sc&&(!sc.offsetParent&&getComputedStyle(sc).display=='none'||!!sc.querySelector('.hs'));
 if(on){R.style.setProperty('--lw',v.w+'px');R.style.setProperty('--lh',v.h+'px');R.style.setProperty('--vw',v.w/100+'px');R.style.setProperty('--vh',v.h/100+'px')}
 else{R.style.removeProperty('--vw');R.style.removeProperty('--vh')}
 R.classList.toggle('rfl',!!on)}
 addEventListener('resize',up);addEventListener('focusin',up);addEventListener('focusout',function(){setTimeout(up,300)});
+/* the bar stayed on screen: the next touch asks for full screen again */
+addEventListener('pointerup',function(){var v=m[innerWidth>innerHeight?'l':'p'];if(v&&v.mh-innerHeight>12&&!document.fullscreenElement&&R.requestFullscreen){try{var q=R.requestFullscreen({navigationUI:'hide'});if(q&&q.catch)q.catch(function(){})}catch(e){}}});
 var sc=document.getElementById('scr');new MutationObserver(up).observe(sc,{childList:true,attributes:true,attributeFilter:['style','class']});up();})();
 </script>
 </body>
